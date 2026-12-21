@@ -21,7 +21,6 @@ const FLAG_KEY = "npcDeployable";
  *   featureName:   string              // NPC feature name this matches ("LAY MINES")
  *   kind:          "drone" | "mine" | "zone" | "wall" | "turret" | "other"
  *   img:           string              // actor/token image path (optional)
- *   count:         number              // how many deploy on fire (default 1)
  *   persistence:   "scene" | "untilDestroyed" | "untilTrigger" | "untilRedeploy"
  *   deployment: {
  *     mode:       "click" | "adjacent" | "self" | "withinRange"
@@ -261,20 +260,20 @@ export function pickCanvasPoint({ promptText = "Click a point to place" } = {}) 
  * blueprint's deployment rules to decide placement. Returns the created
  * deployable actors (one per count).
  */
-export async function spawnDeployable(sourceActor, blueprint, { atPoint } = {}) {
+export async function spawnDeployable(sourceActor, blueprint, { atPoint, count = 1 } = {}) {
   if (!sourceActor || !blueprint) return [];
-  const count = Math.max(1, blueprint.count ?? 1);
+  const n = Math.max(1, count);
   const mode = blueprint.deployment?.mode || "click";
   const range = blueprint.deployment?.range;
 
   const results = [];
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < n; i++) {
     let coords = atPoint;
     if (!coords) {
       if (mode === "click" || mode === "withinRange") {
         const label = range
-          ? `Place ${blueprint.name} (within ${range} spaces) — ${i + 1}/${count}`
-          : `Place ${blueprint.name} — ${i + 1}/${count}`;
+          ? `Place ${blueprint.name} (within ${range} spaces) · ${i + 1}/${n}`
+          : `Place ${blueprint.name} · ${i + 1}/${n}`;
         coords = await pickCanvasPoint({ promptText: label });
         if (!coords) break;
       }
